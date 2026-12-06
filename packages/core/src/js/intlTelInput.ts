@@ -321,7 +321,11 @@ export class Iti {
 
     //* Format - note this wont be run after updateDialCode as that's only called if no value.
     if (value) {
-      this.#updateValueFromNumber(value);
+      const resolvedValue = this.#resolveInternationalPrefix(value);
+      if (resolvedValue !== value) {
+        this.#updateCountryFromNumber(resolvedValue);
+      }
+      this.#updateValueFromNumber(resolvedValue);
     }
   }
 
@@ -966,6 +970,24 @@ export class Iti {
       !this.#options.separateDialCode;
     const cleanNumber = hasPrefix ? number.substring(1) : number;
     return `+${dialCode}${cleanNumber}`;
+  }
+
+  //* A number can start with the international dialling prefix of the selected country instead of a plus
+  //* (e.g. "011 44 ..." in the US, "00 44 ..." in the UK). libphonenumber resolves that prefix when formatting,
+  //* so the formatted number would start with "+44" while the selected country would still be the US, and the
+  //* dial code stripping / country matching would then work on the wrong number. Resolve the prefix to a plus
+  //* number up front when it leads to a different country; national numbers are returned as they are.
+  #resolveInternationalPrefix(number: string): string {
+    const iso2 = this.#selectedCountry?.iso2;
+    if (!intlTelInput.utils || !iso2 || number.startsWith("+")) {
+      return number;
+    }
+    const e164 = intlTelInput.utils.formatNumber(number, iso2, NUMBER_FORMAT.E164);
+    if (!e164.startsWith("+")) {
+      return number;
+    }
+    const dialCode = getNumeric(this.#getDialCode(e164));
+    return dialCode && dialCode !== this.#selectedCountry?.dialCode ? e164 : number;
   }
 
   //* Get the new country iso2 (or "" for empty/globe state) based on the input number, or return null if no change.
@@ -1621,7 +1643,9 @@ export class Iti {
     if (!this.#isActive) {
       return;
     }
-    const normalisedNumber = this.#numerals.normalise(number);
+    const normalisedNumber = this.#resolveInternationalPrefix(
+      this.#numerals.normalise(number),
+    );
     //* We must update the country first, which updates this.selectedCountry, which is used for
     //* formatting the number before displaying it.
     const countryChanged = this.#updateCountryFromNumber(normalisedNumber);

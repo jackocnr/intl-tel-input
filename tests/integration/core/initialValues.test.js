@@ -113,6 +113,24 @@ describe("initial values", () => {
     });
   });
 
+  describe("input containing a UK number with the US dialling prefix 011, and initialCountry=US", () => {
+    beforeEach(() => {
+      ({ iti, input, container } = initIntlTelInput({
+        inputValue: "011447733123456",
+        options: { initialCountry: "us" },
+      }));
+    });
+
+    test("formats the number", () => {
+      expect(input.value).toEqual("7733 123456");
+      expect(iti.getNumber()).toEqual("+447733123456");
+    });
+
+    test("selects the country of the number", () => {
+      expect(checkFlagSelected(container, "gb")).toBe(true);
+    });
+  });
+
   describe("input containing valid intl FI number shared with AX", () => {
     beforeEach(() => {
       ({ iti, input, container } = initIntlTelInput({
