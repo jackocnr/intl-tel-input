@@ -37,6 +37,23 @@ describe("setSelectedCountry method", () => {
       iti.setSelectedCountry("GB");
       expect(checkFlagSelected(container, "gb")).toBe(true);
     });
+
+    test("selects the empty (globe) state when iso2 is omitted", () => {
+      iti.setSelectedCountry("gb");
+      const onCountryChange = vi.fn();
+      input.addEventListener("countrychange", onCountryChange);
+      iti.setSelectedCountry();
+      expect(checkFlagSelected(container, "")).toBe(true);
+      expect(iti.getSelectedCountry()).toBeNull();
+      expect(onCountryChange).toHaveBeenCalledTimes(1);
+    });
+
+    test("selects the empty (globe) state when iso2 is an empty string", () => {
+      iti.setSelectedCountry("gb");
+      iti.setSelectedCountry("");
+      expect(checkFlagSelected(container, "")).toBe(true);
+      expect(iti.getSelectedCountry()).toBeNull();
+    });
   });
 
   describe("separateDialCode disabled", () => {

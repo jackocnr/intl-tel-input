@@ -1589,13 +1589,13 @@ export class Iti {
   }
 
   //* Update the selected country, and update the input value accordingly.
-  public setSelectedCountry(iso2: Iso2): void {
+  public setSelectedCountry(iso2?: Iso2 | ""): void {
     if (!this.#isActive) {
       return;
     }
-    const iso2Lower = iso2?.toLowerCase() as Iso2;
-    // handle invalid iso2
-    if (!isIso2(iso2Lower)) {
+    const iso2Lower = (iso2?.toLowerCase() || "") as Iso2 | "";
+    // handle invalid iso2 (omitting it selects the empty globe state)
+    if (iso2Lower && !isIso2(iso2Lower)) {
       throw new Error(`Invalid iso2 code: '${iso2Lower}'`);
     }
 
