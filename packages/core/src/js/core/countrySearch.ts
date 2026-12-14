@@ -17,6 +17,8 @@ export type SearchTokensMap = Map<Iso2, SearchTokens>;
 //* Lets queries like "St Pierre" match "St. Pierre & Miquelon", "Sant Elena" match "Sant'Elena", etc., regardless of locale.
 const normaliseName = (s: string): string =>
   normaliseString(s)
+    //* Remove format characters (including ZWJ/ZWNJ) without splitting a word.
+    .replace(/\p{Cf}/gu, "")
     .replace(/[^\p{L}\p{M}]+/gu, " ")
     //* A combining mark with no base letter before it (e.g. a lone vowel sign typed into the search box) carries no meaning on its own: drop it rather than let it match every name containing that mark.
     .replace(/(^|\s)\p{M}+/gu, "$1")

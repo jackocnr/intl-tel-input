@@ -163,6 +163,23 @@ describe("countrySearch combining marks", () => {
   });
 });
 
+describe("countrySearch Sinhala format characters", () => {
+  const names = ["ශ්\u200dරී ලංකාව", "ශ්රී ලංකාව", "ශ්\u200cරී ලංකාව"];
+  const queries = ["ශ්\u200dරී", "ශ්රී", "ශ්\u200cරී"];
+
+  test.each(names.flatMap((name) => queries.map((query) => [name, query])))(
+    "matches %s with query %s regardless of joiners",
+    (name, query) => {
+      const siCountries = [makeCountry({ iso2: "lk", dialCode: "94", name })];
+      const siTokens = buildSearchTokens(siCountries);
+      expect(siTokens.get("lk").normalisedName).toBe("ශ්රී ලංකාව");
+      expect(siTokens.get("lk").words).toEqual(["ශ්රී", "ලංකාව"]);
+      expect(getMatchedCountries(siCountries, siTokens, query).map((c) => c.iso2)).toEqual(["lk"]);
+      expect(findFirstCountryStartingWith(siCountries, siTokens, query)?.iso2).toBe("lk");
+    },
+  );
+});
+
 describe("countrySearch findFirstCountryStartingWith", () => {
   test("finds first alphabetical match by original order", () => {
     const result = findFirstCountryStartingWith(countries, tokens, "uni");
