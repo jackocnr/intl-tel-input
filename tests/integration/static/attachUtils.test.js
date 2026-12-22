@@ -147,6 +147,38 @@ describe("attachUtils", function() {
 
 
 
+  describe("when the first load fails", function() {
+    const failingLoader = async () => {
+      throw new Error("Network error");
+    };
+    const utilsLoader = () => import("intl-tel-input/utils");
+
+    test("a later attachUtils call loads the utils", async function() {
+      await expect(intlTelInput.attachUtils(failingLoader)).rejects.toThrow("Network error");
+
+      await expect(intlTelInput.attachUtils(utilsLoader)).resolves.toBe(true);
+      expect(intlTelInput.utils).toBeDefined();
+    });
+
+    test("a later instance with loadUtils loads the utils and resolves its promise", async function() {
+      vi.spyOn(intlTelInput, "documentReady").mockReturnValue(true);
+      const { iti: firstIti } = initIntlTelInput({
+        intlTelInput,
+        options: { loadUtils: failingLoader },
+      });
+      await expect(firstIti.promise).rejects.toThrow("Network error");
+
+      const { iti: secondIti } = initIntlTelInput({
+        intlTelInput,
+        options: { loadUtils: utilsLoader },
+      });
+      await expect(secondIti.promise).resolves.toBeUndefined();
+      expect(intlTelInput.utils).toBeDefined();
+    });
+  });
+
+
+
   describe("calling with a function", function() {
     const mockUtils = { default: { mymodule: "fakeutils" } };
 

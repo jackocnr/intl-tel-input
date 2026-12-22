@@ -1730,6 +1730,8 @@ const attachUtils = async (source: UtilsLoader): Promise<boolean | null> => {
     Iti.forEachInstance("handleUtilsLoaded");
     return true;
   } catch (error) {
+    //* Reset so a later call or instance can retry.
+    intlTelInput.startedLoadingUtils = false;
     Iti.forEachInstance("handleUtilsFailure", error as Error);
     throw error;
   }
