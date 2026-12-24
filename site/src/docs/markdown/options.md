@@ -190,7 +190,7 @@ async () => {
 _Tip: store the result in a cookie to avoid repeat lookups!_
 
 > [!NOTE]  
-> <sup>*</sup>The [ipapi](https://ipapi.co) service used in the example above (and across this site) has a limited free tier that stops working once its quota is reached. For production, you should either sign up for a paid plan, swap in another IP-lookup provider, or roll your own solution — the core library just cares that the returned promise eventually resolves with an iso2 code (or rejects).
+> <sup>*</sup>The [ipapi](https://ipapi.co) service used in the example above (and across this site) has a limited free tier that stops working once its quota is reached. For production, you should either sign up for a paid plan, swap in another IP-lookup provider, or roll your own solution — the core library just cares that the returned promise eventually resolves with an iso2 code (or rejects). For example, [InternetData](https://internetdata.io?utm_source=github&utm_medium=referral&utm_campaign=integration-intl-tel-input) doesn't need a key for the country: fetch `https://api.internetdata.io/myip` and return `data.location.country`.
 
 > [!NOTE]  
 > On initialisation, a [Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise) is exposed via the `promise` property on the core library instance (accessible directly with the vanilla JavaScript library, or via a ref in the framework components), so you can `await` it to know when initialisation requests like this have completed.
